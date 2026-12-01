@@ -95,13 +95,21 @@
     <h3 style="margin:0 0 0.6rem">Entre com a sua conta</h3>
     <p>Precisamos confirmar que a conta é sua antes de registrar o pedido.</p>
     <div class="cartao">
+      <div id="erro-carga" class="erro" hidden>Não foi possível carregar a página. Confira a internet e recarregue.</div>
+      <noscript><div class="erro">Para entrar por esta página, o navegador precisa estar com o JavaScript ligado. Se preferir, use o aplicativo ou o e-mail, logo abaixo.</div></noscript>
       <div id="erro-login" class="erro" hidden></div>
-      <form id="form-login" novalidate>
+      <!-- Este formulário nunca deve ser enviado pelo navegador: quem entra é o script, pelo Supabase.
+           Se o envio nativo acontecer mesmo assim (script não carregou, toque antes da hora), nada
+           vaza: method="post" tira os campos da URL, action="#" aponta para esta mesma página (o
+           GitHub Pages recusa POST), os campos não têm name (então não entram no corpo do envio) e
+           a CSP tem form-action 'none'. O Entrar nasce desligado, e com o botão padrão desligado o
+           Enter também não envia; o script o liga depois de preparar o login. -->
+      <form id="form-login" method="post" action="#" novalidate>
         <label for="email">E-mail</label>
-        <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required>
+        <input id="email" type="email" autocomplete="email" inputmode="email" required>
         <label for="senha">Senha</label>
-        <input id="senha" name="senha" type="password" autocomplete="current-password" required>
-        <button type="submit" id="btn-entrar">Entrar</button>
+        <input id="senha" type="password" autocomplete="current-password" required>
+        <button type="submit" id="btn-entrar" disabled>Entrar</button>
       </form>
     </div>
     <p style="font-size:0.9rem">
@@ -191,8 +199,18 @@
   </p>
 </main>
 
-<script type="module">
-  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.109.0/+esm';
+<!-- supabase-js servido deste mesmo site (vendor/README.md): esta página recebe a senha, e script de
+     CDN rodaria com acesso a ela. O integrity barra o arquivo se ele for trocado. -->
+<script src="../vendor/supabase-js-2.109.0.umd.js" integrity="sha384-QBRYTjAPttRJE6VS+3BZ2pbh2K1WYNBwquAji9CwlJx1Uwk9QxbOQ5GpBhBoj1xg"></script>
+<script>
+(function () {
+  'use strict';
+  // Sem a biblioteca (sem internet, arquivo barrado), o Entrar fica desligado e a pessoa vê o porquê.
+  if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+    document.getElementById('erro-carga').hidden = false;
+    return;
+  }
+  const createClient = window.supabase.createClient;
 
   // ============================================================================================
   // ÚNICA configuração da página. É a chave PUBLISHABLE, a mesma que vai dentro do aplicativo:
@@ -308,6 +326,10 @@
     erro('erro-login', '');
     mostrar('passo-login');
   });
+
+  // Só agora, com o envio já interceptado, o Entrar pode ser usado.
+  $('btn-entrar').disabled = false;
+})();
 </script>
 </body>
 </html>
