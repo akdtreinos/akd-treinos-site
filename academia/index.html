@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entrar na academia — aKd Treinos</title>
+<style>
+  /* Mesmo visual das outras páginas: sem fonte externa, sem analytics, sem cookie de terceiro.
+     É o que o QR da academia abre na câmera comum do celular (?codigo=XXXXXXXX): letra grande,
+     um botão para quem já tem o app e três passos para quem ainda não tem. */
+  :root {
+    --bg: #0F1115;
+    --surface: #171A21;
+    --borda: #262B35;
+    --texto: #E7E9EE;
+    --texto-sec: #C7CBD6;
+    --texto-fraco: #9BA1B2;
+    --acento: #A4FF2E;
+    --acento-texto: #0F1115;
+    --aviso: #FFB020;
+    --aviso-bg: #33260D;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 16px calc(32px + env(safe-area-inset-bottom, 0px));
+    background: var(--bg);
+    color: var(--texto);
+    font: 19px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 34rem; margin: 0 auto; }
+  h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 0.4rem; }
+  .marca { color: var(--texto-fraco); font-size: 0.9rem; margin: 0 0 1.4rem; }
+  h2 { font-size: 1.35rem; margin: 2rem 0 0.8rem; }
+  p { margin: 0 0 1rem; color: var(--texto-sec); }
+  strong { color: var(--texto); }
+  a { color: var(--acento); }
+  .codigo {
+    background: var(--surface); border: 2px solid var(--acento);
+    border-radius: 16px; padding: 18px 16px; margin: 0 0 20px; text-align: center;
+  }
+  .codigo-rotulo { color: var(--texto-fraco); font-size: 0.95rem; margin: 0 0 0.3rem; }
+  .codigo-valor {
+    color: var(--texto); font-size: 2.4rem; font-weight: 800; letter-spacing: 0.12em;
+    font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; margin: 0;
+  }
+  .botao {
+    display: block; width: 100%; min-height: 56px; padding: 16px; margin: 0 0 12px;
+    border-radius: 14px; text-align: center; text-decoration: none;
+    font-size: 1.15rem; font-weight: 800; line-height: 1.3;
+  }
+  .botao-principal { background: var(--acento); color: var(--acento-texto); }
+  .botao-secundario { background: var(--surface); color: var(--texto); border: 1px solid var(--borda); }
+  .passos { list-style: none; padding: 0; margin: 0; counter-reset: passo; }
+  .passos li {
+    background: var(--surface); border: 1px solid var(--borda);
+    border-radius: 14px; padding: 16px; margin-bottom: 12px; color: var(--texto);
+  }
+  .passos .num { color: var(--acento); font-weight: 800; margin-right: 0.3rem; }
+  .passos .botao { margin: 12px 0 0; }
+  .destaque {
+    background: var(--aviso-bg); border: 1px solid var(--aviso);
+    border-radius: 14px; padding: 16px; margin-bottom: 16px;
+  }
+  .destaque p { margin: 0; color: var(--texto); }
+  .ajuda { color: var(--texto); font-size: 1.05rem; text-align: center; margin-top: 2rem; }
+  .rodape { color: var(--texto-fraco); font-size: 0.85rem; margin-top: 1.5rem; text-align: center; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Entrar na academia</h1>
+  <p class="marca">aKd Treinos</p>
+
+  <div class="codigo" id="caixa-codigo" hidden>
+    <p class="codigo-rotulo">Código da academia</p>
+    <p class="codigo-valor" id="codigo"></p>
+  </div>
+
+  <div class="destaque" id="sem-codigo" hidden>
+    <p>Não achamos o código da academia neste link. Aponte a câmera para o QR da recepção de novo,
+      ou peça o código na recepção.</p>
+  </div>
+
+  <a class="botao botao-principal" id="abrir" href="akd://academia" hidden>Já tenho o app: abrir</a>
+
+  <h2>Ainda não tem o app?</h2>
+  <ol class="passos">
+    <li><span class="num">1.</span> Baixe o aKd Treinos.
+      <a class="botao botao-secundario" href="../baixar/">Baixar o aKd Treinos</a>
+    </li>
+    <li><span class="num">2.</span> Abra o app e toque em <strong>Continuar com Google</strong>.</li>
+    <li><span class="num">3.</span> Toque em <strong>“Tenho o QR”</strong> e aponte para este QR de novo.</li>
+  </ol>
+
+  <p class="ajuda">Dúvidas? Fale com a recepção da sua academia.</p>
+
+  <p class="rodape">
+    <a href="../privacidade/">Política de Privacidade</a> · <a href="../termos/">Termos de Uso</a> · <a href="../excluir-conta/">Excluir conta e dados</a>
+  </p>
+</main>
+<script>
+  // O código vem do QR (?codigo=XXXXXXXX). Só o alfabeto do código do app passa (sem 0, 1, I, L, O):
+  // qualquer outra coisa não vira botão nem aparece na tela. Nada é gravado nem enviado.
+  (function () {
+    var bruto = new URLSearchParams(window.location.search || '').get('codigo') || '';
+    var codigo = bruto.replace(/[^0-9a-z]/gi, '').toUpperCase();
+    var valido = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{8}$/.test(codigo);
+    if (valido) {
+      document.getElementById('codigo').textContent = codigo.slice(0, 4) + '-' + codigo.slice(4);
+      document.getElementById('caixa-codigo').hidden = false;
+      var abrir = document.getElementById('abrir');
+      abrir.href = 'akd://academia?codigo=' + codigo;
+      abrir.hidden = false;
+    } else {
+      document.getElementById('sem-codigo').hidden = false;
+    }
+  })();
+</script>
+</body>
+</html>
