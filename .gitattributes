@@ -1,0 +1,2 @@
+# O integrity do supabase-js vale para os bytes exatos: nada de conversão de fim de linha.
+vendor/*.js -text
